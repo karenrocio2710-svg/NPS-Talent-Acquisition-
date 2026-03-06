@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NPS Evaluadores — Talent Acquisition</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --blue:#1A5AFF; --blue-light:#E8EFFE; --black:#0D0D0D; --gray:#6B7280;
+    --gray-light:#F4F6FB; --white:#FFFFFF; --green:#059669; --green-bg:#ECFDF5;
+    --orange:#D97706; --orange-bg:#FFFBEB; --red:#DC2626; --red-bg:#FEF2F2;
+    --border:#E5E9F2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--gray-light);color:var(--black);font-size:14px;line-height:1.6;}
+  header{background:var(--white);border-bottom:1px solid var(--border);padding:18px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.04);}
+  .logo-area{display:flex;align-items:center;gap:12px;}
+  .logo-dot{width:34px;height:34px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;}
+  .logo-dot svg{fill:white;}
+  .logo-text h1{font-size:15px;font-weight:700;letter-spacing:-.3px;}
+  .logo-text p{font-size:11px;color:var(--gray);}
+  .tab-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;display:flex;}
+  .tab-btn{padding:13px 22px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+  .tab-btn:hover{color:var(--blue);}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
+  main{max-width:1280px;margin:0 auto;padding:36px 40px 80px;}
+  .slabel{font-size:11px;font-weight:600;letter-spacing:1.2px;color:var(--blue);text-transform:uppercase;margin-bottom:12px;}
+  .stitle{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;}
+  .ssub{font-size:13px;color:var(--gray);margin-bottom:24px;}
+  .grid{display:grid;gap:16px;margin-bottom:26px;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;}
+  .nps-card{text-align:center;position:relative;overflow:hidden;}
+  .nps-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue);border-radius:14px 14px 0 0;}
+  .nps-card.gt::before{background:var(--green);}
+  .nps-card.ot::before{background:var(--orange);}
+  .nps-card.rt::before{background:var(--red);}
+  .nlbl{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--gray);text-transform:uppercase;margin-bottom:6px;}
+  .nnum{font-size:52px;font-weight:700;letter-spacing:-3px;line-height:1;font-family:'DM Mono',monospace;}
+  .cblue{color:var(--blue);} .cgreen{color:var(--green);} .corange{color:var(--orange);} .cred{color:var(--red);}
+  .badge{display:inline-flex;align-items:center;margin-top:8px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600;}
+  .bexc{background:var(--green-bg);color:var(--green);} .bgood{background:var(--blue-light);color:var(--blue);}
+  .bwarn{background:var(--orange-bg);color:var(--orange);} .bcrit{background:var(--red-bg);color:var(--red);}
+  .breakdown{display:flex;gap:10px;justify-content:center;margin-top:14px;}
+  .bitem{text-align:center;}
+  .bval{font-size:17px;font-weight:700;font-family:'DM Mono',monospace;}
+  .blbl{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.7px;}
+  .bpct{font-size:10px;color:var(--gray);}
+  .bsep{border-left:1px solid var(--border);padding:0 10px;}
+  .cp{color:var(--blue);} .cn{color:var(--gray);} .cd{color:var(--red);}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px;}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:500;background:var(--blue-light);color:var(--blue);}
+  .pill.warn{background:var(--orange-bg);color:var(--orange);}
+  .pill.good{background:var(--green-bg);color:var(--green);}
+  .pill.neu{background:var(--gray-light);color:var(--gray);}
+  .ccrd{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:26px;}
+  .ctitle{font-size:15px;font-weight:600;margin-bottom:3px;}
+  .csub{font-size:12px;color:var(--gray);margin-bottom:16px;}
+  .tbl{width:100%;border-collapse:collapse;}
+  .tbl th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--gray);text-transform:uppercase;padding:9px 14px;border-bottom:1px solid var(--border);background:var(--gray-light);}
+  .tbl td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tr:hover td{background:var(--blue-light);}
+  .tbadge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+  .tbadge.top{background:var(--green-bg);color:var(--green);}
+  .tbadge.low{background:var(--red-bg);color:var(--red);}
+  .bwrap{display:flex;align-items:center;gap:8px;}
+  .bbar{flex:1;height:7px;background:var(--gray-light);border-radius:4px;overflow:hidden;}
+  .bfill{height:100%;border-radius:4px;background:var(--blue);}
+  .bfill.g{background:var(--green);} .bfill.r{background:var(--red);}
+  .bnum{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;min-width:34px;text-align:right;}
+  .drow{display:flex;gap:3px;align-items:flex-end;height:80px;margin-bottom:4px;}
+  .dcol{display:flex;flex-direction:column;align-items:center;flex:1;}
+  .dbar{width:100%;border-radius:3px 3px 0 0;min-height:2px;}
+  .dbar.dp{background:var(--blue);} .dbar.dn{background:#93C5FD;} .dbar.dd{background:var(--red);}
+  .dlbl{font-size:10px;color:var(--gray);margin-top:3px;}
+  .dcnt{font-size:10px;color:var(--gray);margin-bottom:2px;}
+  .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:26px;}
+  .qcard{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px;}
+  .qtitle{font-size:14px;font-weight:600;margin-bottom:12px;}
+  .theme{border-radius:9px;padding:11px 13px;margin-bottom:8px;}
+  .theme.pos{background:var(--green-bg);border-left:3px solid var(--green);}
+  .theme.imp{background:var(--orange-bg);border-left:3px solid var(--orange);}
+  .thtitle{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .thdesc{font-size:12px;color:var(--gray);line-height:1.5;}
+  .thcnt{font-size:11px;font-weight:600;margin-top:4px;}
+  .thcnt.p{color:var(--green);} .thcnt.i{color:var(--orange);}
+  hr.dv{border:none;border-top:1px solid var(--border);margin:30px 0;}
+  .empty{padding:60px;text-align:center;color:var(--gray);}
+  /* IMPROVEMENT PLAN */
+  .imp-header{background:linear-gradient(135deg,#0D0D0D 0%,#1A2E6B 100%);border-radius:14px;padding:28px 32px;margin-bottom:24px;color:white;}
+  .imp-header-label{font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#93C5FD;margin-bottom:8px;}
+  .imp-header-title{font-size:22px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px;}
+  .imp-header-sub{font-size:13px;color:rgba(255,255,255,.6);line-height:1.5;}
+  .imp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:26px;}
+  .imp-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+  .imp-card-header{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .imp-card-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .imp-card-tt{font-size:14px;font-weight:700;color:var(--black);}
+  .imp-card-nps{font-family:'DM Mono',monospace;font-size:12px;font-weight:600;margin-left:auto;padding:3px 9px;border-radius:20px;}
+  .imp-card-body{padding:16px 20px;}
+  .imp-item{display:flex;gap:12px;margin-bottom:14px;}
+  .imp-item:last-child{margin-bottom:0;}
+  .imp-num{width:24px;height:24px;border-radius:50%;background:var(--blue-light);color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+  .imp-content{}
+  .imp-action{font-size:13px;font-weight:600;color:var(--black);margin-bottom:3px;}
+  .imp-why{font-size:12px;color:var(--gray);line-height:1.5;}
+  .imp-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:6px;margin-top:5px;text-transform:uppercase;letter-spacing:.6px;}
+  .imp-tag.q1{background:var(--blue-light);color:var(--blue);}
+  .imp-tag.q2{background:#F3E8FF;color:#7C3AED;}
+  .imp-tag.both{background:var(--green-bg);color:var(--green);}
+  @media(max-width:900px){
+    .imp-grid{grid-template-columns:1fr;}
+  }
+  @media(max-width:900px){
+    main{padding:20px 16px 60px;} .g3{grid-template-columns:1fr 1fr;} .g2{grid-template-columns:1fr;}
+    .qgrid{grid-template-columns:1fr;} header,.tab-bar{padding-left:16px;padding-right:16px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-area">
+    <div class="logo-dot"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+    <div class="logo-text"><h1>NPS Evaluadores · Talent Acquisition</h1><p>Reporte semestral — 3 períodos analizados</p></div>
+  </div>
+  <span style="font-size:12px;color:var(--gray);">2024 S2 · 2025 S1 · 2025 S2</span>
+</header>
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="setView('all')">📊 Comparación Global</button>
+  <button class="tab-btn" onclick="setView('2024 S2')">2024 — S2</button>
+  <button class="tab-btn" onclick="setView('2025 S1')">2025 — S1</button>
+  <button class="tab-btn" onclick="setView('2025 S2')">2025 — S2</button>
+</div>
+<main id="app"></main>
+<script>
+// ════════════════════════════════════════════
+// DATA — Para agregar un semestre nuevo:
+// añade filas con el sem correspondiente
+// ════════════════════════════════════════════
+const R=[
+  // 2024 S2 (51 respuestas)
+  {s:"2024 S2",q1:9,q2:10,tt:"CE",c1:"Hay mucha iniciativa, buena comunicación y presentación. Conocimientos técnicos para afrontar el reto.",c2:"La comunicación con los postulantes es continua y muy asertiva."},
+  {s:"2024 S2",q1:9,q2:9,tt:"Finance",c1:"Se encuentran alineados a la necesidad",c2:"El proceso de selección se realiza de manera activa, la retroalimentación es constante y transparente."},
+  {s:"2024 S2",q1:10,q2:10,tt:"Product",c1:"",c2:""},
+  {s:"2024 S2",q1:7,q2:10,tt:"Product",c1:"Han llegado buenos candidatos pero también muchos que no cumplían lo mínimo indispensable.",c2:"Siempre atentas, unas genias!"},
+  {s:"2024 S2",q1:7,q2:9,tt:"Growth",c1:"A veces nos cuesta encontrar talento técnico calificado en determinados roles: SEO, ADS, etc",c2:"La comunicación y la disposición del equipo es excelente!"},
+  {s:"2024 S2",q1:9,q2:10,tt:"Development",c1:"Los perfiles siempre estan alineados con nuestra cultura.",c2:"Super, no tengo ninguna queja o punto de mejora visible al respecto"},
+  {s:"2024 S2",q1:8,q2:9,tt:"Product",c1:"Es muy fluctuante como tal.",c2:"Mayormente es bueno."},
+  {s:"2024 S2",q1:7,q2:6,tt:"Finance",c1:"En las ultimas vacantes los perfiles no siempre eran los adecuados.",c2:"Creo que aun debemos tener un equipo de talent más especializado."},
+  {s:"2024 S2",q1:9,q2:10,tt:"Growth",c1:"La experiencia ha sido enriquecedora en lo general.",c2:"Siempre se le mantiene al tanto a las personas que aplican."},
+  {s:"2024 S2",q1:8,q2:3,tt:"CE",c1:"La calidad de los perfiles ha mejorado bastante, aunque se puede mejorar identificando patrones desde la charla con talent.",c2:"El seguimiento y comunicación que se da a los managers después de evaluar al candidato es casi nulo."},
+  {s:"2024 S2",q1:7,q2:10,tt:"Product",c1:"En algunas vacantes, aunque el candidato no estuviera alineado, igual se pasaba a la charla técnica.",c2:"Es muy valioso el acompañamiento constante y el feedback."},
+  {s:"2024 S2",q1:9,q2:10,tt:"CE",c1:"Los perfiles en general se adaptan a las necesidades del equipo.",c2:"La comunicación es clara y busca entender y solucionar las diversas situaciones."},
+  {s:"2024 S2",q1:6,q2:10,tt:"Growth",c1:"Faltaría algún filtro técnico para el lado de PAID MEDIA.",c2:"Me parece excelente, super comunicativos desde Talent."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Sales",c1:"Se han mejorado muchos aspectos, las últimas semanas han sido positivas.",c2:"En general la parte del seguimiento es positiva."},
+  {s:"2024 S2",q1:10,q2:9,tt:"Finance",c1:"En los dos procesos todos los candidatos estuvieron muy alineados con las expectativas.",c2:"Siempre estuvieron muy pendientes de nuestras respuestas."},
+  {s:"2024 S2",q1:9,q2:7,tt:"CE",c1:"La mayor parte de los candidatos han tenido un muy buen nivel contable y han estado alineados a la cultura.",c2:"Se debe mejorar el informar a todos los involucrados cuando un candidato fue aprobado."},
+  {s:"2024 S2",q1:9,q2:10,tt:"Product",c1:"La mayoría de los perfiles han cumplido con las expectativas descritas para el rol.",c2:"Las respuestas siempre han sido oportunas."},
+  {s:"2024 S2",q1:9,q2:6,tt:"Strategic Relationship",c1:"Ambos perfiles cumplen con todas las especificaciones.",c2:"El acompañamiento posterior durante el periodo de prueba de la persona contratada no se ve."},
+  {s:"2024 S2",q1:10,q2:10,tt:"CE",c1:"En DOM ha mejorado mucho la calidad de los perfiles.",c2:"Para DOM, todo fluye muy bien"},
+  {s:"2024 S2",q1:8,q2:9,tt:"Product",c1:"Se han presentado buenos perfiles.",c2:"Javi es super buena comunicando los procesos."},
+  {s:"2024 S2",q1:8,q2:8,tt:"Product",c1:"Para mis procesos hay un grado de complejidad más alta.",c2:"De pronto se siente mucha presión para evaluar los candidatos en los siguientes 2 días."},
+  {s:"2024 S2",q1:7,q2:9,tt:"Data",c1:"Podríamos aumentar el volumen de candidatos de calidad.",c2:"En general buena comunicación. Podemos mejorar el orden del Teamtailor."},
+  {s:"2024 S2",q1:8,q2:10,tt:"Sales",c1:"Vamos por el camino correcto y seguimos aprendiendo.",c2:"Mucha mejoría el último semestre, felicitaciones!"},
+  {s:"2024 S2",q1:8,q2:10,tt:"Sales",c1:"En general conforme con los perfiles, pero para MEX ha costado.",c2:"Siempre hay buena comunicación y feedback en el canal"},
+  {s:"2024 S2",q1:9,q2:10,tt:"Development",c1:"Los perfiles que me comparten parecen estar bastante alineados con lo que buscamos.",c2:"La comunicación es super clara en todo momento"},
+  {s:"2024 S2",q1:7,q2:9,tt:"Development",c1:"En ocasiones llegan candidatos que no debieron pasar los primeros filtros.",c2:"En general es una buena comunicación"},
+  {s:"2024 S2",q1:6,q2:10,tt:"Product",c1:"Llegan perfiles sin los fundamentos básicos de diseño de producto.",c2:"Siempre tenemos buena comunicación con Talent"},
+  {s:"2024 S2",q1:8,q2:9,tt:"Finance",c1:"Los candidatos presentados no fueron muy acordes al perfil seleccionado.",c2:"Con Alejandro nos fue muy bien, muy atento."},
+  {s:"2024 S2",q1:9,q2:10,tt:"Sales",c1:"La calidad de los perfiles ha venido mejorando.",c2:"La comunicación y seguimiento desde mi punto de vista es excelente."},
+  {s:"2024 S2",q1:8,q2:10,tt:"Growth",c1:"Los perfiles han sido buenos, sin embargo algunos no se han amoldado a las exigencias del cargo.",c2:"El equipo de talent es muy atento al proceso."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Product",c1:"En general hemos recibido buen número de candidatos.",c2:"Me ha parecido muy oportuna y ágil."},
+  {s:"2024 S2",q1:8,q2:10,tt:"Growth",c1:"Pueden mejorar, mucho perfil subcalificado. Perfiles con experiencias muy middle pero sueldos super seniors.",c2:"Mi trabajo fue directamente con Karen, excepcional."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Finance",c1:"Varios aprendizajes en no tener claridad en el perfil que se requería, se tercerizó el proceso afectando la velocidad.",c2:"El tema inicial de la tercerización nos puso lento el proceso"},
+  {s:"2024 S2",q1:7,q2:10,tt:"Product",c1:"Todavía vemos muchos perfiles que están por fuera de lo que buscamos.",c2:"Funciona todo bien"},
+  {s:"2024 S2",q1:9,q2:10,tt:"People",c1:"Los primeros procesos tenian candidatos de un perfil menos fuerte, después fue mucho mejor.",c2:"Siempre hubo comunicación constante"},
+  {s:"2024 S2",q1:8,q2:10,tt:"Sales",c1:"Buenos perfiles",c2:"El proceso lleva mucha comunicación"},
+  {s:"2024 S2",q1:9,q2:10,tt:"CE",c1:"La gran mayoría de los perfiles cumplen con los requerimientos solicitados.",c2:"La comunicación ha sido excelente."},
+  {s:"2024 S2",q1:7,q2:8,tt:"Development",c1:"Aún llegan algunos perfiles que se descartan rápido por el seniority.",c2:"Bueno"},
+  {s:"2024 S2",q1:10,q2:9,tt:"Finance",c1:"Han presentado variedad de candidatos idóneos.",c2:"Hay buen seguimiento, se puede mejorar el entendimiento de los perfiles al inicio."},
+  {s:"2024 S2",q1:7,q2:10,tt:"CE",c1:"A principio de año se presentaron perfiles con varios desafíos, a medida que trabajamos en equipo se fue mejorando.",c2:"La comunicación con el equipo es excelente."},
+  {s:"2024 S2",q1:7,q2:8,tt:"Sales",c1:"Hemos tenido buenos perfiles sin embargo se pueden ajustar más.",c2:"Ok, podemos mejorar en los tiempos"},
+  {s:"2024 S2",q1:9,q2:9,tt:"CE",c1:"La mayoría de los perfiles han estado a la altura de las expectativas.",c2:"Veo que hay un seguimiento óptimo de cada recurso."},
+  {s:"2024 S2",q1:8,q2:10,tt:"Development",c1:"Algunos perfiles no estaban tan alineados al nivel técnico.",c2:"Buena comunicación"},
+  {s:"2024 S2",q1:6,q2:10,tt:"Product",c1:"Se ha tenido dificultad en tener perfiles contables que coincidan con el rol buscado.",c2:"El seguimiento y la comunicación ha sido muy bueno."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Growth",c1:"Tuvimos un buen pool de candidatos en la mayor parte de las áreas, pero con dificultades en paid media.",c2:"Tenemos un proceso muy robusto junto al equipo de Talent."},
+  {s:"2024 S2",q1:7,q2:7,tt:"Product",c1:"Por lo general los filtros permitieron que los candidatos que avanzan sean quienes reúnan más cualidades.",c2:"Desde Talent siempre son un soporte grande para este proceso."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Development",c1:"Últimamente nos llegan muchos devs muy Jr.",c2:"La comunicación y el proceso con el equipo de desarrollo es muy claro."},
+  {s:"2024 S2",q1:7,q2:9,tt:"Development",c1:"Últimamente noté que los candidatos presentados tienen en general un mejor nivel.",c2:"Estoy muy conforme."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Development",c1:"Han llegado muchos perfiles interesantes, podríamos implementar AI en el proceso.",c2:"La comunicación ha sido bastante buena."},
+  {s:"2024 S2",q1:8,q2:8,tt:"Development",c1:"En general siempre llegan a nosotros perfiles buenos con potencial.",c2:"Está bien como se tiene ahora mismo."},
+  {s:"2024 S2",q1:8,q2:9,tt:"Strategic Relationship",c1:"Han sido buenos perfiles, sería bueno tener más opciones.",c2:"Ha estado muy bien, sería bueno validar un mayor seguimiento de cada etapa."},
+  // 2025 S1 (36 respuestas)
+  {s:"2025 S1",q1:8,q2:10,tt:"Development",c1:"La mayoría son buenos perfiles, pero algunos pueden ser mejores en relación a la AS.",c2:"Muy buena comunicación, muchas gracias"},
+  {s:"2025 S1",q1:4,q2:8,tt:"Product",c1:"Los perfiles han tenido deficiencia en el conocimiento contable y habilidades blandas.",c2:"Me gustaría conocer más como viene avanzando el proceso para saber cuantas postulaciones esperamos."},
+  {s:"2025 S1",q1:9,q2:10,tt:"Growth",c1:"La calidad ha sido buena. De pronto tenemos perfiles muy específicos y raros de encontrar.",c2:"Algo que caracteriza al equipo de talent es el seguimiento a las vacantes, el entendimiento y acompañamiento."},
+  {s:"2025 S1",q1:6,q2:7,tt:"Growth",c1:"En perfiles muy técnicos me he encontrado con inconsistencias a nivel respuestas específicas del rol.",c2:"La comunicación es clara y organizada. Sin embargo en algunos perfiles avanzados se encontraron permisos de vacaciones no informados."},
+  {s:"2025 S1",q1:8,q2:10,tt:"CE",c1:"Los perfiles para Customer han cumplido con los mínimos requeridos, con jóvenes con ganas de iniciar.",c2:"La comunicación ha mejorado mucho entre los lideres y el equipo de talent."},
+  {s:"2025 S1",q1:8,q2:10,tt:"Finance",c1:"En el último proceso fue muy difícil dar con el rol ya que los candidatos no lograban las expectativas, nos tocó bajar el perfil.",c2:"Caro estuvo siempre muy atenta, retroalimentando constantemente."},
+  {s:"2025 S1",q1:10,q2:10,tt:"Finance",c1:"Muy bueno y alineados en la búsqueda.",c2:"Muy buena comunicación y seguimiento en todo el proceso."},
+  {s:"2025 S1",q1:10,q2:10,tt:"CE",c1:"Excelente perfiles, personas capacitadas y con la experiencia necesaria.",c2:"Gran equipo, tiempo récord de contratación."},
+  {s:"2025 S1",q1:9,q2:10,tt:"CE",c1:"Los perfiles han estado a la altura de lo solicitado y han durado en el tiempo.",c2:"Gran seguimiento y paciencia a la hora de esperarnos en ops para la evaluación."},
+  {s:"2025 S1",q1:7,q2:9,tt:"CE",c1:"Los perfiles son divididos, el conocimiento contable quizás no tiene en cuenta las bases mínimas requeridas.",c2:"El proceso de seguimiento del team talent lo veo muy oportuno y atento."},
+  {s:"2025 S1",q1:10,q2:10,tt:"CE",c1:"Caro siempre pregunta sobre el rol, está muy pendiente para garantizar los mejores tiempos de gestión.",c2:"Caro se preocupa mucho por traer los perfiles correctos, hace preguntas sobre el rol y muy buenos seguimientos."},
+  {s:"2025 S1",q1:9,q2:8,tt:"Sales",c1:"Al momento con los perfiles contratados estoy muy conforme.",c2:"Resalto la gran disposición del equipo a escuchar mejoras. En cargos críticos la velocidad debería ser más alta."},
+  {s:"2025 S1",q1:9,q2:10,tt:"CE",c1:"En general los perfiles están bien alineados; sin embargo algunos cuentan con conocimiento muy básico en contabilidad.",c2:"La comunicación ha sido muy buena; constantemente nos mantienen informados sobre los avances."},
+  {s:"2025 S1",q1:7,q2:9,tt:"Product",c1:"En AC los roles pueden ser más complicados. Sería bueno revisar candidatos internos para promover.",c2:"Alejo y su comunicación es excelente, nos está notificando cuando tenemos candidatos por revisión."},
+  {s:"2025 S1",q1:6,q2:8,tt:"Product",c1:"En general los perfiles cuentan con buen nivel, sin embargo algunos tienen nivel más junior de lo esperado y la cantidad es limitada.",c2:"Muy buena comunicación de los avances!"},
+  {s:"2025 S1",q1:8,q2:9,tt:"Development",c1:"Me han tocado tanto buenos perfiles como algunos no tanto, pero en general vamos bien.",c2:"Siento que ha sido bueno."},
+  {s:"2025 S1",q1:9,q2:9,tt:"CE",c1:"Se alinean a lo que se requiere en el equipo, considerando el feedback de los perfiles pasados.",c2:"La comunicación es asertiva, busca entender el por qué de los requisitos y comunica constantemente avances."},
+  {s:"2025 S1",q1:8,q2:10,tt:"Data",c1:"Hasta ahora han sido buenos perfiles profesionales.",c2:"Muy bueno, siempre muy atentos"},
+  {s:"2025 S1",q1:9,q2:9,tt:"Growth",c1:"El equipo de Talent ha tenido una mejoría muy grande. Trae perfiles más óptimos y tiene una mejor energía.",c2:"La comunicación ha sido efectiva así como su seguimiento. Se nota el cambio de liderazgo."},
+  {s:"2025 S1",q1:7,q2:10,tt:"Sales",c1:"Hemos perdido algo de calidad con respecto a meses anteriores.",c2:"Bien, siempre muy alineados."},
+  {s:"2025 S1",q1:8,q2:9,tt:"Data",c1:"Los perfiles bien, pudimos mejorar en detectar la adaptación cultural al cambio y al ownership.",c2:"En general muy bien. Aún siguen algo lentos los procesos de contratación."},
+  {s:"2025 S1",q1:9,q2:9,tt:"Growth",c1:"Ha mejorado la calidad de los perfiles técnicos traídos por el equipo de Talent.",c2:"Muy buen trabajo de seguimiento y acompañamiento de Karen y en las últimas búsquedas de Alejo."},
+  {s:"2025 S1",q1:8,q2:9,tt:"Sales",c1:"Han mejorado mucho.",c2:"Tenemos muy buena comunicación"},
+  {s:"2025 S1",q1:9,q2:10,tt:"Development",c1:"En los últimos 6 meses han llegado candidatos de buena calidad, siento que se aprueban más que antes.",c2:"La comunicación es muy buena, siempre he podido expresar opiniones del proceso."},
+  {s:"2025 S1",q1:10,q2:10,tt:"Development",c1:"David ha demostrado un desempeño alineado a su nivel y rol.",c2:"Fueron muy atentas con el proceso de contratación"},
+  {s:"2025 S1",q1:8,q2:9,tt:"Development",c1:"En Web recientemente ingresaron 2 nuevos integrantes y en conocimientos cumplen bien lo solicitado.",c2:"El seguimiento ha sido bastante agradable, constantemente pendientes del progreso del candidato."},
+  {s:"2025 S1",q1:7,q2:10,tt:"Development",c1:"Revisé varios perfiles que a pesar de sus años de experiencia les faltaba demostrar testing y buenas prácticas.",c2:"Considero que es muy bueno el seguimiento y la comunicación en cuanto a este proceso."},
+  {s:"2025 S1",q1:8,q2:10,tt:"Development",c1:"Estos últimos meses me ha tocado perfiles de mayor calidad.",c2:"Muy bueno, especialmente Andre me ha estado ayudando en priorizar candidatos."},
+  {s:"2025 S1",q1:7,q2:10,tt:"Product",c1:"Los perfiles suelen ajustarse a uno o varios pero no a todos los requerimientos. El planteamiento puede ser demasiado ambicioso.",c2:"El seguimiento y comunicación es constante, preciso y disciplinado"},
+  {s:"2025 S1",q1:9,q2:10,tt:"Development",c1:"Han llegado buenos perfiles, aunque algunos con +5 años de exp no demuestran ese nivel en la práctica.",c2:"Ha sido óptimo el formato de mandar el mensaje al canal con los recordatorios."},
+  {s:"2025 S1",q1:8,q2:9,tt:"Development",c1:"Muchos postulados usan IA y entonces parecen ser muy buenos trabajos pero algunos no tienen tan claro.",c2:"En general, el equipo lo hace muy bien."},
+  {s:"2025 S1",q1:9,q2:10,tt:"Development",c1:"Creo que todos cumplían con los requisitos mínimos para avanzar a la etapa de entrevista.",c2:"Todo perfecto"},
+  {s:"2025 S1",q1:6,q2:8,tt:"Development",c1:"Hemos encontrado perfiles que aunque cumplen el reto y la charla técnica carecen de buenas prácticas.",c2:"El seguimiento está bastante bien, sugeriría evitar comunicación directa para no hacer una mala experiencia."},
+  {s:"2025 S1",q1:5,q2:10,tt:"Development",c1:"Los perfiles en los últimos meses han decaído un poco. Vi candidatos que usaban IA sin entender el trasfondo de lo que hacen.",c2:"Las chicas de Talent hacen excelente trabajo y están siempre atentas a lo que los evaluadores técnicos necesitemos."},
+  {s:"2025 S1",q1:7,q2:10,tt:"Product",c1:"Aunque en las últimas convocatorias se presentaron muchos candidatos, solo un grupo reducido destacó.",c2:"En general muy bueno el apoyo de Karen y Alejandro."},
+  {s:"2025 S1",q1:8,q2:8,tt:"Product",c1:"Todavía podemos ser más exigentes en términos generales, hemos pasado de una calificación de 6 a 8, mejorando.",c2:"Muy bueno, falta mejorar el uso de AI y que la info sea más clara para todos los involucrados."},
+  // 2025 S2 (29 respuestas)
+  {s:"2025 S2",q1:9,q2:10,tt:"CE",c1:"Han sido perfiles muy buenos y adaptados al área. Solo en una situación un perfil no se expresaba de la mejor manera.",c2:"Muy bueno."},
+  {s:"2025 S2",q1:9,q2:9,tt:"Finance",c1:"Destaco la constante comunicación. En Finance los perfiles hoy en día deben abarcar habilidades en tecnología e IA.",c2:"Muy buen nivel de comunicación."},
+  {s:"2025 S2",q1:9,q2:10,tt:"Product",c1:"Son buenos perfiles, creo que nos tenemos que retar aún más cuando los entrevistamos.",c2:"Siempre al día informando avances."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Development",c1:"Los candidatos cumplen con varios estándares técnicos, sin embargo no todos tienen buena atención al detalle en la prueba técnica.",c2:"Gracias por el seguimiento que le dan a los casos!"},
+  {s:"2025 S2",q1:7,q2:9,tt:"Development",c1:"He sentido que cada vez veo menos estrellas entre los candidatos.",c2:"La comunicación es buena, las chicas siempre están atentas al canal y responden a buen tiempo."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Development",c1:"En su mayoría los perfiles han sido muy buenos. Para mejorar debemos tener más concordancia entre el reto y la charla técnica.",c2:"La comunicación ha sido muy buena, el seguimiento y dudas siempre han sido muy bien manejados."},
+  {s:"2025 S2",q1:9,q2:10,tt:"Data",c1:"Las personas que han entrado a los procesos son muy buenos, sin embargo pueden llegar más estrellas.",c2:"La comunicación ha sido abierta y muy buena durante todo el proceso."},
+  {s:"2025 S2",q1:8,q2:8,tt:"Development",c1:"Me parece que están teniendo muy buen ojo para seleccionar a los candidatos.",c2:"Bastante atentos a los cambios y los mensajes. Se puede ver el compromiso."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Development",c1:"El perfil para cloud es complicado, los perfiles son muy variados y fue difícil encontrar match.",c2:"Fue excelente. Sin comentarios."},
+  {s:"2025 S2",q1:9,q2:9,tt:"Data",c1:"Llegaron perfiles muy acorde a la necesidad del negocio.",c2:"El seguimiento y la comunicación fueron bastante buenas durante el proceso."},
+  {s:"2025 S2",q1:6,q2:9,tt:"Development",c1:"Siento que algunos candidatos no cumplieron los criterios, debemos documentar red flags.",c2:"La comunicación y el seguimiento es apropiado buscando coordinación y reasignación de manera oportuna."},
+  {s:"2025 S2",q1:8,q2:9,tt:"Development",c1:"Los perfiles que han llegado son buenos. Se nota el funcionamiento de los filtros previos.",c2:"El equipo de talent hace un buen trabajo haciendo el tracking."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Development",c1:"Hay algunos perfiles que aún quedan deficientes.",c2:"Las chicas me han ayudado mucho a darle seguimiento a los candidatos."},
+  {s:"2025 S2",q1:9,q2:9,tt:"Product",c1:"Vamos mejorando.",c2:"Vamos mejorando."},
+  {s:"2025 S2",q1:6,q2:9,tt:"Development",c1:"Se marcó un patrón: candidatos con nivel bastante bueno pero no el suficiente para ingresar. Vi poco candidatos de mayor seniority con conocimientos sólidos.",c2:"Yo creo que el proceso en general está muy bien."},
+  {s:"2025 S2",q1:5,q2:6,tt:"Product",c1:"Fue un desafío considerable encontrar un Product Owner que combinara base contable con visión de producto. Hubo lentitud para generar un flujo constante de opciones.",c2:"El seguimiento una vez se tiene un candidato es bueno, la comunicación en la identificación al principio no fue eficiente."},
+  {s:"2025 S2",q1:10,q2:10,tt:"CE",c1:"Siempre buscando el mejor perfil y más alineado al rol.",c2:"La comunicación es muy bonita, cercana y de gran apoyo."},
+  {s:"2025 S2",q1:10,q2:10,tt:"CE",c1:"Muy buenos los ingresos, todo acorde al requerimiento.",c2:"Siempre me mantienen al tanto del avance de las vacantes."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Sales",c1:"Hay procesos donde sale un candidato muy fuerte y logramos avanzar rápido. En otros no hemos logrado esa calidad.",c2:"Sin comentarios, muy buen trabajo team."},
+  {s:"2025 S2",q1:10,q2:10,tt:"Growth",c1:"El equipo de Growth tiene perfiles muy sólidos, con experiencia complementaria y alto criterio estratégico.",c2:"Durante los últimos 6 meses la comunicación ha sido clara, constante y oportuna."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Data",c1:"Nos faltó alinearnos más y hacer ajustes en las JD. Con los últimos ajustes la calidad de los perfiles subió bastante.",c2:"Tanto la comunicación como el seguimiento han sido muy buenos."},
+  {s:"2025 S2",q1:9,q2:9,tt:"Product",c1:"Las últimas personas que ingresaron han demostrado buen rendimiento y se adaptaron muy bien.",c2:"En general bien."},
+  {s:"2025 S2",q1:9,q2:10,tt:"Finance",c1:"Tuvimos 2 contrataciones y nos costó un poco encontrar el perfil correcto. Nos llevamos aprendizajes de ambos lados.",c2:"La comunicación siempre fue correcta."},
+  {s:"2025 S2",q1:10,q2:10,tt:"Finance",c1:"En los últimos meses la calidad de candidatos ha sido mucho mejor, desde Talent han podido entender mejor nuestras necesidades.",c2:"Hay una buena comunicación, es posible dar feedback e implementar mejoras."},
+  {s:"2025 S2",q1:6,q2:8,tt:"Growth",c1:"Han sido buenos perfiles, sin embargo algunos con poco fit técnico respecto a las necesidades.",c2:"Siempre muy predispuestos."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Product",c1:"Han sido muy buenos, dejo dos puntos porque siempre hay posibilidad de mejora.",c2:"Siempre muy bueno el seguimiento de Karen y Alejo."},
+  {s:"2025 S2",q1:9,q2:8,tt:"CE",c1:"En general han sido perfiles de valor, en la mayoría de los casos pasan los filtros de customer experience.",c2:"La comunicación con el equipo talent ha sido excepcional. Solo como comentario el proceso puede tomar meses."},
+  {s:"2025 S2",q1:10,q2:10,tt:"CE",c1:"Son perfiles que cuentan con la calidad esperada, Caro realiza una muy buena indagación sobre la necesidad.",c2:"Es bastante positivo, hay un follow up constante para nuestros candidatos y también para nosotros como SHs."},
+  {s:"2025 S2",q1:8,q2:10,tt:"Development",c1:"Al inicio del semestre nos llegaron varios perfiles que les falta un poco a nivel técnico en herramientas de observabilidad.",c2:"Es un 10 el equipo de talent siempre trabaja en pro a tener una comunicación de alta calidad."},
+];
+
+// ════ NPS HELPERS ════════════════════════════════════
+const SEMS=["2024 S2","2025 S1","2025 S2"];
+const SLBL={"2024 S2":"2024 — S2","2025 S1":"2025 — S1","2025 S2":"2025 — S2"};
+function cNPS(arr){
+  const n=arr.length;if(!n)return{nps:null,p:0,pa:0,d:0,t:0};
+  const p=arr.filter(v=>v>=9).length,d=arr.filter(v=>v<=6).length;
+  return{nps:Math.round(((p-d)/n)*100),p,pa:n-p-d,d,t:n};
+}
+function nCl(nps){
+  if(nps===null)return{txt:'Sin datos',c:''};
+  if(nps>=70)return{txt:'🏆 Excelente',c:'bexc'};
+  if(nps>=50)return{txt:'✅ Muy Bueno',c:'bexc'};
+  if(nps>=30)return{txt:'👍 Bueno',c:'bgood'};
+  if(nps>=0)return{txt:'⚠️ Mejorable',c:'bwarn'};
+  return{txt:'🔴 Crítico',c:'bcrit'};
+}
+function nCol(nps){if(nps===null)return'cblue';if(nps>=50)return'cgreen';if(nps>=30)return'cblue';if(nps>=0)return'corange';return'cred';}
+function tCol(nps){if(nps>=50)return'gt';if(nps<0)return'rt';return'';}
+function bCl(nps){if(nps>=50)return'g';if(nps<0)return'r';return'';}
+function sg(n){return n>0?'+':'';}
+function pc(a,b){return b?Math.round(a/b*100):0;}
+function rows(sem){return R.filter(r=>r.s===sem);}
+function comp(rr){
+  if(!rr.length)return null;
+  const q1=rr.map(r=>r.q1),q2=rr.map(r=>r.q2);
+  const tts=[...new Set(rr.map(r=>r.tt))].filter(Boolean).sort();
+  const byTT={};
+  tts.forEach(tt=>{
+    const rs=rr.filter(r=>r.tt===tt),s1=rs.map(r=>r.q1),s2=rs.map(r=>r.q2);
+    byTT[tt]={tot:cNPS([...s1,...s2]),q1:cNPS(s1),q2:cNPS(s2),n:rs.length,rr:rs};
+  });
+  return{tot:cNPS([...q1,...q2]),q1:cNPS(q1),q2:cNPS(q2),byTT,tts,rr,n:rr.length};
+}
+
+// ════ QUALITATIVE THEMES ═════════════════════════════
+const TQ1P=[
+  {t:"Alineación cultural y técnica",kw:["alineado","cultura","cumple","requerimiento","expectativa","calidad","acorde","buenos","bueno"],d:"Perfiles bien adaptados a la cultura y necesidades técnicas del rol."},
+  {t:"Mejora continua evidente",kw:["mejorado","mejora","mejor","progreso","aprobé más","subido","ha mejorado","han mejorado"],d:"Evaluadores perciben una evolución positiva en la calidad de perfiles respecto a períodos anteriores."},
+  {t:"Buena variedad de opciones",kw:["variedad","variados","opciones","varios","múltiples","pool","cantidad"],d:"Satisfacción con la cantidad de candidatos presentados."},
+];
+const TQ1I=[
+  {t:"Filtros iniciales insuficientes",kw:["filtro","no debieron pasar","básico","pasar","primer","descartan","red flag","por fuera"],d:"Candidatos que no cumplen mínimos llegan a etapas avanzadas, generando fricción innecesaria."},
+  {t:"Perfiles subcalificados o bajo seniority",kw:["jr","junior","subcalificado","middle","seniority","menos estrellas","decaído","deficiente","no suficiente","carecen","nivel bastante bueno pero"],d:"Perfiles que no alcanzan el nivel técnico esperado para los roles publicados."},
+  {t:"Dificultad en roles especializados",kw:["paid","seo","cloud","técnico específico","complicado","difícil","diseño","product owner","contable","ia","buenas prácticas","IA"],d:"Roles de alta especialización con escasa oferta de candidatos calificados en el mercado."},
+];
+const TQ2P=[
+  {t:"Comunicación proactiva y constante",kw:["constante","proactivo","siempre","atentos","oportun","excelente","muy buena","muy buen","clara","al tanto"],d:"El equipo de Talent mantiene informados a los evaluadores en cada etapa sin que ellos tengan que preguntar."},
+  {t:"Feedback útil a evaluadores",kw:["feedback","retroalimentación","fortaleza","debilidad","comentario","valor","detalle","contexto"],d:"Talent provee contexto útil sobre cada candidato que ayuda a tomar mejores decisiones."},
+  {t:"Seguimiento y gestión de prioridades",kw:["seguimiento","track","recordatorio","canal","prioridad","eficiente","follow up","ágil"],d:"Proceso de selección sin fricciones, con recordatorios oportunos y buena gestión de prioridades."},
+];
+const TQ2I=[
+  {t:"Seguimiento post-entrevista limitado",kw:["después","posterior","nulo","no supe","no informó","período de prueba","aprobado","no obtenemos"],d:"Una vez el evaluador completa su parte, no siempre recibe actualizaciones sobre el estado final del candidato."},
+  {t:"Presión de tiempos para evaluar",kw:["presión","2 días","urgencia","compromiso","plazo","reasignar","lento"],d:"Los plazos para revisar retos y dar feedback se perciben como ajustados para quienes tienen alta carga operativa."},
+  {t:"Velocidad en perfiles críticos",kw:["velocidad","crítico","meses","tomar meses","lento","ae","tarda"],d:"En roles críticos para la operación, se espera mayor velocidad en la presentación de candidatos."},
+];
+function ath(rr,themes,key){
+  return themes.map(t=>{
+    const cnt=rr.filter(r=>(r[key]||'').toLowerCase().split(' ').some(w=>t.kw.some(k=>w.includes(k)))).length;
+    return{...t,cnt};
+  }).filter(t=>t.cnt>0).sort((a,b)=>b.cnt-a.cnt);
+}
+
+// ════ RENDER ═════════════════════════════════════════
+let CH={};
+function dc(id){if(CH[id]){try{CH[id].destroy();}catch(e){}delete CH[id];}}
+
+function nCard(lbl,st,note=''){
+  if(!st||st.nps===null)return`<div class="card nps-card"><div class="nlbl">${lbl}</div><div class="nnum cblue">—</div></div>`;
+  const cl=nCl(st.nps),col=nCol(st.nps),tc=tCol(st.nps),s=sg(st.nps);
+  return`<div class="card nps-card ${tc}">
+    <div class="nlbl">${lbl}</div>
+    <div class="nnum ${col}">${s}${st.nps}</div>
+    <div><span class="badge ${cl.c}">${cl.txt}</span></div>
+    <div class="breakdown">
+      <div class="bitem"><div class="bval cp">${st.p}</div><div class="blbl">Promotores</div><div class="bpct">${pc(st.p,st.t)}%</div></div>
+      <div class="bitem bsep"><div class="bval cn">${st.pa}</div><div class="blbl">Pasivos</div><div class="bpct">${pc(st.pa,st.t)}%</div></div>
+      <div class="bitem"><div class="bval cd">${st.d}</div><div class="blbl">Detractores</div><div class="bpct">${pc(st.d,st.t)}%</div></div>
+    </div>
+    ${note?`<div style="font-size:12px;color:var(--gray);margin-top:7px">${note}</div>`:''}
+  </div>`;
+}
+
+function tTable(byTT,tts){
+  const srt=[...tts].sort((a,b)=>(byTT[b].tot.nps??-999)-(byTT[a].tot.nps??-999));
+  const mx=Math.max(...srt.map(t=>byTT[t].tot.nps??-999)),mn=Math.min(...srt.map(t=>byTT[t].tot.nps??999));
+  return`<table class="tbl"><thead><tr><th>Technical Team</th><th style="text-align:center">Evaluadores</th><th>NPS Total</th><th style="text-align:center">P1 Perfiles</th><th style="text-align:center">P2 Comunicación</th></tr></thead><tbody>`+
+  srt.map(tt=>{
+    const d=byTT[tt],nps=d.tot.nps,bw=Math.round(((nps+100)/200)*100),bc=bCl(nps);
+    const isTop=nps===mx,isLow=nps===mn&&mn<mx;
+    const col=nps>=50?'var(--green)':nps<0?'var(--red)':'var(--blue)';
+    const cq1=d.q1.nps>=50?'var(--green)':d.q1.nps<0?'var(--red)':'var(--blue)';
+    const cq2=d.q2.nps>=50?'var(--green)':d.q2.nps<0?'var(--red)':'var(--blue)';
+    return`<tr>
+      <td style="font-weight:600">${tt} ${isTop?'<span class="tbadge top">↑ Mejor</span>':''} ${isLow?'<span class="tbadge low">↓ Menor</span>':''}</td>
+      <td style="text-align:center;font-family:'DM Mono',monospace">${d.n}</td>
+      <td><div class="bwrap"><div class="bbar"><div class="bfill ${bc}" style="width:${bw}%"></div></div>
+        <span class="bnum" style="color:${col}">${sg(nps)}${nps}</span></div></td>
+      <td style="text-align:center;font-family:'DM Mono',monospace;color:${cq1};font-weight:700">${sg(d.q1.nps)}${d.q1.nps}</td>
+      <td style="text-align:center;font-family:'DM Mono',monospace;color:${cq2};font-weight:700">${sg(d.q2.nps)}${d.q2.nps}</td>
+    </tr>`;
+  }).join('')+'</tbody></table>';
+}
+
+function dist(scores,title){
+  const cnt=Array(11).fill(0);scores.forEach(s=>cnt[s]++);
+  const mx=Math.max(...cnt,1),n=scores.length;
+  const p=scores.filter(s=>s>=9).length,pa=scores.filter(s=>s>=7&&s<=8).length,d=scores.filter(s=>s<=6).length;
+  const bars=cnt.map((c,i)=>{
+    const cl=i>=9?'dp':i>=7?'dn':'dd',h=Math.round((c/mx)*70);
+    return`<div class="dcol"><div class="dcnt">${c||''}</div><div class="dbar ${cl}" style="height:${h}px"></div><div class="dlbl">${i}</div></div>`;
+  }).join('');
+  return`<div><div style="font-size:13px;font-weight:600;margin-bottom:10px">${title}</div>
+  <div class="drow">${bars}</div>
+  <div style="display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:12px">
+    <span><span style="color:var(--blue);font-weight:700">■</span> Promotores ${p} (${pc(p,n)}%)</span>
+    <span><span style="color:#93C5FD;font-weight:700">■</span> Pasivos ${pa} (${pc(pa,n)}%)</span>
+    <span><span style="color:var(--red);font-weight:700">■</span> Detractores ${d} (${pc(d,n)}%)</span>
+  </div></div>`;
+}
+
+function brkTbl(byTT,tts,key){
+  const srt=[...tts].sort((a,b)=>(byTT[b][key].nps??-999)-(byTT[a][key].nps??-999));
+  return`<table class="tbl"><thead><tr><th>Technical Team</th><th style="text-align:center">N</th>
+    <th style="text-align:center">Promotores</th><th style="text-align:center">Pasivos</th>
+    <th style="text-align:center">Detractores</th><th style="text-align:center">NPS</th></tr></thead><tbody>`+
+  srt.map(tt=>{
+    const st=byTT[tt][key],col=st.nps>=50?'var(--green)':st.nps<0?'var(--red)':'var(--blue)';
+    return`<tr>
+      <td style="font-weight:500">${tt}</td>
+      <td style="text-align:center">${st.t}</td>
+      <td style="text-align:center;color:var(--blue);font-weight:600">${st.p} (${pc(st.p,st.t)}%)</td>
+      <td style="text-align:center;color:var(--gray);font-weight:600">${st.pa} (${pc(st.pa,st.t)}%)</td>
+      <td style="text-align:center;color:var(--red);font-weight:600">${st.d} (${pc(st.d,st.t)}%)</td>
+      <td style="text-align:center;font-family:'DM Mono',monospace;font-weight:700;color:${col}">${sg(st.nps)}${st.nps}</td>
+    </tr>`;
+  }).join('')+'</tbody></table>';
+}
+
+function qual(rr){
+  const pQ1=ath(rr,TQ1P,'c1'),iQ1=ath(rr,TQ1I,'c1'),pQ2=ath(rr,TQ2P,'c2'),iQ2=ath(rr,TQ2I,'c2');
+  function cards(themes,type){
+    if(!themes.length)return`<p style="color:var(--gray);font-size:13px;padding:8px 0">Sin temas identificados.</p>`;
+    return themes.map(t=>`<div class="theme ${type}"><div class="thtitle">${t.t}</div><div class="thdesc">${t.d}</div><div class="thcnt ${type==='pos'?'p':'i'}">${t.cnt} mención${t.cnt>1?'es':''}</div></div>`).join('');
+  }
+  return`<div class="slabel">Análisis Cualitativo</div>
+  <div class="stitle">Percepción de los Evaluadores</div>
+  <div class="ssub">Agrupación temática de comentarios abiertos por pregunta</div>
+  <div style="margin-bottom:16px">
+    <div style="font-size:14px;font-weight:600;padding:10px 14px;background:var(--blue-light);border-radius:10px;margin-bottom:14px">📋 Pregunta 1 — Calidad de Perfiles</div>
+    <div class="qgrid">
+      <div class="qcard"><div class="qtitle">✅ Percepciones Positivas</div>${cards(pQ1,'pos')}</div>
+      <div class="qcard"><div class="qtitle">⚠️ Áreas de Mejora</div>${cards(iQ1,'imp')}</div>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:14px;font-weight:600;padding:10px 14px;background:var(--blue-light);border-radius:10px;margin-bottom:14px">💬 Pregunta 2 — Comunicación y Seguimiento</div>
+    <div class="qgrid">
+      <div class="qcard"><div class="qtitle">✅ Percepciones Positivas</div>${cards(pQ2,'pos')}</div>
+      <div class="qcard"><div class="qtitle">⚠️ Áreas de Mejora</div>${cards(iQ2,'imp')}</div>
+    </div>
+  </div>`;
+}
+
+// ════ SINGLE SEM VIEW ════════════════════════════════
+function rSem(sem){
+  const rr=rows(sem);
+  if(!rr.length)return`<div class="empty"><div style="font-size:48px;margin-bottom:14px">📭</div><h3>Sin datos aún</h3><p>Los resultados de este semestre serán añadidos próximamente.</p></div>`;
+  const d=comp(rr);
+  const srt=[...d.tts].sort((a,b)=>(d.byTT[b].tot.nps??-999)-(d.byTT[a].tot.nps??-999));
+  const top=srt[0],low=srt[srt.length-1];
+  const cid=`c${sem.replace(/ /g,'')}`;
+  setTimeout(()=>{
+    dc(cid);const ctx=document.getElementById(cid);if(!ctx)return;
+    CH[cid]=new Chart(ctx,{type:'bar',data:{labels:d.tts,datasets:[
+      {label:'NPS Total',data:d.tts.map(t=>d.byTT[t].tot.nps),backgroundColor:'#1A5AFF',borderRadius:4},
+      {label:'P1 Perfiles',data:d.tts.map(t=>d.byTT[t].q1.nps),backgroundColor:'#93C5FD',borderRadius:4},
+      {label:'P2 Comunicación',data:d.tts.map(t=>d.byTT[t].q2.nps),backgroundColor:'#0D0D0D',borderRadius:4},
+    ]},options:{responsive:true,plugins:{legend:{labels:{font:{family:'DM Sans',size:12}}}},
+      scales:{y:{min:-100,max:100,grid:{color:'#E5E9F2'},ticks:{font:{family:'DM Mono',size:11}}},x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:11}}}}}});
+  },200);
+  return`
+  <div class="slabel">Resultado Global · ${SLBL[sem]}</div>
+  <div class="stitle">NPS del Semestre</div>
+  <div class="ssub">${d.n} evaluadores · ${d.tts.length} Technical Teams</div>
+  <div class="grid g3">
+    ${nCard('NPS Total (ambas preguntas)',d.tot,`${d.n} evaluadores`)}
+    ${nCard('P1 · Calidad de Perfiles',d.q1)}
+    ${nCard('P2 · Comunicación',d.q2)}
+  </div>
+  <div class="pills">
+    <span class="pill good">🏅 Mayor NPS TT: ${top} (${sg(d.byTT[top].tot.nps)}${d.byTT[top].tot.nps})</span>
+    <span class="pill warn">⚠️ Menor NPS TT: ${low} (${sg(d.byTT[low].tot.nps)}${d.byTT[low].tot.nps})</span>
+    <span class="pill neu">📊 ${d.tts.length} equipos evaluaron este semestre</span>
+  </div>
+  <hr class="dv">
+  <div class="slabel">Distribución de Respuestas</div>
+  <div class="stitle">Histograma de Puntajes (0–10)</div>
+  <div class="ssub">Frecuencia de cada puntuación por pregunta</div>
+  <div class="grid g2">
+    <div class="card">${dist(rr.map(r=>r.q1),'Pregunta 1 — Calidad de Perfiles')}</div>
+    <div class="card">${dist(rr.map(r=>r.q2),'Pregunta 2 — Comunicación')}</div>
+  </div>
+  <hr class="dv">
+  <div class="slabel">Por Technical Team</div>
+  <div class="stitle">NPS por Equipo</div>
+  <div class="ssub">Ordenado de mayor a menor NPS total</div>
+  <div class="ccrd">${tTable(d.byTT,d.tts)}</div>
+  <div class="ccrd"><div class="ctitle">NPS por TT — Vista gráfica</div><div class="csub">Total · P1 Perfiles · P2 Comunicación</div><canvas id="${cid}" height="85"></canvas></div>
+  <hr class="dv">
+  <div class="slabel">Desglose Promotores · Pasivos · Detractores</div>
+  <div class="stitle">Pregunta 1 — Calidad de Perfiles por TT</div>
+  <div class="ssub">Desglose de categorías NPS por equipo</div>
+  <div class="ccrd">${brkTbl(d.byTT,d.tts,'q1')}</div>
+  <div class="stitle" style="margin-top:20px">Pregunta 2 — Comunicación por TT</div>
+  <div class="ssub">Desglose de categorías NPS por equipo</div>
+  <div class="ccrd">${brkTbl(d.byTT,d.tts,'q2')}</div>
+  <hr class="dv">
+  ${qual(rr)}
+  ${sem==='2025 S2'?improvPlan(rr):''}`;
+}
+
+// ════ GLOBAL VIEW ════════════════════════════════════
+function rAll(){
+  const CD={};SEMS.forEach(s=>{const rr=rows(s);if(rr.length)CD[s]=comp(rr);});
+  const avail=SEMS.filter(s=>CD[s]);
+  const allQ1=R.map(r=>r.q1),allQ2=R.map(r=>r.q2);
+  const gTot=cNPS([...allQ1,...allQ2]),gQ1=cNPS(allQ1),gQ2=cNPS(allQ2);
+  const allTTs=[...new Set(R.map(r=>r.tt))].filter(Boolean).sort();
+  const semNPS=avail.map(s=>({s,tot:CD[s].tot.nps,q1:CD[s].q1.nps,q2:CD[s].q2.nps}));
+  const trend=semNPS.length>=2?semNPS[semNPS.length-1].tot-semNPS[0].tot:null;
+
+  setTimeout(()=>{
+    dc('cev');const ev=document.getElementById('cev');
+    if(ev){CH['cev']=new Chart(ev,{type:'line',data:{
+      labels:semNPS.map(x=>SLBL[x.s]),
+      datasets:[
+        {label:'NPS Total',data:semNPS.map(x=>x.tot),borderColor:'#1A5AFF',backgroundColor:'rgba(26,90,255,0.07)',fill:true,tension:.4,pointRadius:7,pointBackgroundColor:'#1A5AFF'},
+        {label:'P1 Perfiles',data:semNPS.map(x=>x.q1),borderColor:'#4A7BFF',borderDash:[5,4],tension:.4,pointRadius:5,pointBackgroundColor:'#4A7BFF'},
+        {label:'P2 Comunicación',data:semNPS.map(x=>x.q2),borderColor:'#0D0D0D',borderDash:[5,4],tension:.4,pointRadius:5,pointBackgroundColor:'#0D0D0D'},
+      ]
+    },options:{responsive:true,plugins:{legend:{labels:{font:{family:'DM Sans',size:12}}}},
+      scales:{y:{min:-100,max:100,grid:{color:'#E5E9F2'},ticks:{font:{family:'DM Mono',size:11}}},x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:12}}}}}});}
+    dc('cttc');const ttc=document.getElementById('cttc');
+    if(ttc){const colors=['#1A5AFF','#4A7BFF','#93C5FD'];
+      CH['cttc']=new Chart(ttc,{type:'bar',data:{labels:allTTs,
+        datasets:avail.map((s,i)=>({label:SLBL[s],data:allTTs.map(tt=>CD[s].byTT[tt]?.tot.nps??null),backgroundColor:colors[i],borderRadius:4}))
+      },options:{responsive:true,plugins:{legend:{labels:{font:{family:'DM Sans',size:12}}}},
+        scales:{y:{min:-100,max:100,grid:{color:'#E5E9F2'},ticks:{font:{family:'DM Mono',size:11}}},x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:11}}}}}});}
+  },300);
+
+  const semCrds=avail.map(s=>{
+    const d=CD[s],cl=nCl(d.tot.nps),tc=tCol(d.tot.nps);
+    return`<div class="card nps-card ${tc}" style="text-align:center">
+      <div class="nlbl">${SLBL[s]}</div>
+      <div class="nnum ${nCol(d.tot.nps)}" style="font-size:42px">${sg(d.tot.nps)}${d.tot.nps}</div>
+      <div><span class="badge ${cl.c}">${cl.txt}</span></div>
+      <div style="font-size:12px;color:var(--gray);margin-top:5px">${d.n} evaluadores</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:9px;font-size:12px">
+        <span>P1: <strong style="font-family:'DM Mono'">${sg(d.q1.nps)}${d.q1.nps}</strong></span>
+        <span>P2: <strong style="font-family:'DM Mono'">${sg(d.q2.nps)}${d.q2.nps}</strong></span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const semH=avail.map(s=>`<th style="text-align:center">${SLBL[s]}</th>`).join('');
+  const cmpRows=allTTs.map(tt=>{
+    const cells=avail.map(s=>{
+      const d=CD[s].byTT[tt];
+      if(!d)return`<td style="text-align:center;color:var(--gray)">—</td>`;
+      const col=d.tot.nps>=50?'var(--green)':d.tot.nps<0?'var(--red)':'var(--blue)';
+      return`<td style="text-align:center;font-family:'DM Mono',monospace;font-weight:700;color:${col}">${sg(d.tot.nps)}${d.tot.nps}</td>`;
+    }).join('');
+    return`<tr><td style="font-weight:600">${tt}</td>${cells}</tr>`;
+  }).join('');
+
+  const trendPill=trend!==null?`<span class="pill ${trend>=0?'good':'warn'}">${trend>=0?'📈':'📉'} Tendencia: ${sg(trend)}${trend} pts desde 2024 S2</span>`:'';
+
+  return`
+  <div class="slabel">Vista Global Acumulada</div>
+  <div class="stitle">Comparación entre los 3 Semestres</div>
+  <div class="ssub">${R.length} respuestas totales · ${avail.length} semestres · ${allTTs.length} Technical Teams</div>
+  <div class="grid g3">
+    ${nCard('NPS Global Acumulado',gTot,'Todos los semestres')}
+    ${nCard('P1 · Calidad Global',gQ1)}
+    ${nCard('P2 · Comunicación Global',gQ2)}
+  </div>
+  <div class="pills">
+    ${trendPill}
+    <span class="pill neu">👥 ${R.length} evaluaciones recopiladas</span>
+    <span class="pill neu">🏢 ${allTTs.length} Technical Teams participaron</span>
+  </div>
+  <hr class="dv">
+  <div class="slabel">Evolución Semestral</div>
+  <div class="stitle">NPS por Período</div>
+  <div class="ssub">Resultado individual de cada semestre</div>
+  <div class="grid" style="grid-template-columns:repeat(${avail.length},1fr)">${semCrds}</div>
+  <div class="ccrd" style="margin-top:4px">
+    <div class="ctitle">Evolución del NPS — Total y por Pregunta</div>
+    <div class="csub">Comparativa semestral de los 3 períodos</div>
+    <canvas id="cev" height="65"></canvas>
+  </div>
+  <hr class="dv">
+  <div class="slabel">Por Technical Team</div>
+  <div class="stitle">NPS Total por TT y Semestre</div>
+  <div class="ssub">Comparativa semestral del NPS total por equipo — verde ≥50, azul ≥0, rojo &lt;0</div>
+  <div class="ccrd"><table class="tbl"><thead><tr><th>Technical Team</th>${semH}</tr></thead><tbody>${cmpRows}</tbody></table></div>
+  <div class="ccrd">
+    <div class="ctitle">NPS por TT — Comparativo entre semestres</div>
+    <div class="csub">Cada barra representa el NPS total de ese TT en el semestre indicado</div>
+    <canvas id="cttc" height="85"></canvas>
+  </div>
+  <hr class="dv">
+  ${qual(R)}`;
+}
+
+// ════ IMPROVEMENT PLAN (2025 S2) ═════════════════════
+// Basado en análisis cualitativo de comentarios del semestre
+const PLAN = {
+  "Development": {
+    icon: "⚙️",
+    issues: [
+      "Candidatos con buen nivel general pero déficit en atención al detalle en pruebas técnicas (UI, pruebas, código limpio).",
+      "Perfiles con años de experiencia que no demuestran seniority real en la práctica.",
+      "Solicitud de mayor concordancia entre reto técnico y charla técnica para detectar huecos."
+    ],
+    actions: [
+      {
+        action: "Checklist de criterios mínimos de entrega en el reto técnico",
+        why: "Estandarizar qué se espera en términos de UI, cobertura de pruebas y buenas prácticas para que el filtro sea más preciso antes de pasar a charla técnica. Compartirlo con evaluadores como guía de descarte rápido.",
+        tag: "q1"
+      },
+      {
+        action: "Alinear el reto técnico con los temas clave de la charla técnica",
+        why: "Varios evaluadores señalan que lo que el candidato demuestra en el reto no siempre se refleja en la charla. Revisar con el equipo técnico que ambas instancias evalúen las mismas competencias críticas del rol.",
+        tag: "q1"
+      }
+    ]
+  },
+  "Product": {
+    icon: "🧩",
+    issues: [
+      "Dificultad recurrente en encontrar perfiles de Product Owner con base contable sólida + visión de producto.",
+      "Lentitud para generar flujo constante de candidatos en procesos específicos.",
+      "Comunicación inicial en la identificación de candidatos percibida como poco eficiente."
+    ],
+    actions: [
+      {
+        action: "Definir un 'perfil mínimo viable' para roles híbridos (PO/contable)",
+        why: "Dado que la combinación de conocimiento contable + visión de producto es escasa en el mercado, acordar con el hiring manager cuáles competencias son innegociables y cuáles se pueden desarrollar en el rol, para ampliar el pool sin bajar la barra.",
+        tag: "q1"
+      },
+      {
+        action: "Check-in proactivo semanal al inicio del proceso de identificación",
+        why: "Un evaluador señaló que la comunicación al principio del proceso no fue eficiente. Establecer un touchpoint semanal con el hiring manager durante las primeras 2 semanas para alinear expectativas, ajustar el perfil si no hay candidatos y reducir tiempos de espera.",
+        tag: "q2"
+      }
+    ]
+  },
+  "CE": {
+    icon: "🌟",
+    issues: [
+      "Procesos que pueden extenderse varios meses, generando frustración.",
+      "Aunque la comunicación es valorada, se menciona que el tiempo de cierre es largo para algunos roles de customer."
+    ],
+    actions: [
+      {
+        action: "Implementar un SLA interno por tipo de rol CE con fechas de revisión",
+        why: "Definir tiempos máximos esperados por etapa (ej: 2 semanas para primera terna, 1 semana por ronda de entrevistas) y compartirlos con el hiring manager al inicio. Esto genera expectativas realistas y permite escalar si el proceso se alarga.",
+        tag: "both"
+      },
+      {
+        action: "Crear un pipeline activo de talento CE para reducir tiempos de arranque",
+        why: "Dado que varios roles de CE se repiten semestre a semestre, mantener una base de candidatos pre-evaluados o en nurturing permitirá arrancar procesos futuros con candidatos ya identificados.",
+        tag: "q1"
+      }
+    ]
+  },
+  "Finance": {
+    icon: "💼",
+    issues: [
+      "Retos en encontrar perfiles con perfil técnico contable + habilidades en tecnología e IA.",
+      "Algunos procesos requirieron ajuste del perfil por falta de candidatos que cumplieran todas las expectativas iniciales."
+    ],
+    actions: [
+      {
+        action: "Incorporar criterios de tech-savviness en el filtro inicial de Finance",
+        why: "Los evaluadores señalan que los perfiles contables modernos deben manejar herramientas tecnológicas e IA. Actualizar la descripción del rol y el filtro de talent para incluir preguntas que evalúen adaptabilidad tecnológica desde la primera charla.",
+        tag: "q1"
+      },
+      {
+        action: "Sesión de calibración de perfil antes de abrir cada vacante Finance",
+        why: "Para evitar ajustar el perfil a mitad del proceso (que alarga los tiempos y genera frustración), realizar una sesión de 30 min con el hiring manager para acordar la versión realista del perfil según el mercado actual.",
+        tag: "both"
+      }
+    ]
+  },
+  "Growth": {
+    icon: "📈",
+    issues: [
+      "Algunos perfiles con poco fit técnico respecto a las necesidades específicas del área.",
+      "Dificultad histórica con roles especializados como Paid Media."
+    ],
+    actions: [
+      {
+        action: "Prueba de criterio técnico específico en la charla inicial de Talent",
+        why: "Para roles con alta especialización técnica (Paid, SEO, Analytics), incorporar una o dos preguntas técnicas mínimas en la charla de Talent para filtrar candidatos que conocen la teoría pero no tienen aplicación práctica real.",
+        tag: "q1"
+      },
+      {
+        action: "Mapear el perfil de contrataciones exitosas de Growth como benchmark",
+        why: "Tomar los perfiles que mejor han funcionado en el equipo de Growth y usarlos como referencia explícita para futuros procesos, compartiendo esas características con el equipo de Talent antes de cada búsqueda.",
+        tag: "q1"
+      }
+    ]
+  },
+  "Data": {
+    icon: "📊",
+    issues: [
+      "Candidatos buenos pero se esperan perfiles más destacados ('más estrellas').",
+      "Procesos anteriores requirieron ajustes en JD para mejorar el alineamiento."
+    ],
+    actions: [
+      {
+        action: "Revisar y co-construir las JD con el TL de Data antes de publicar",
+        why: "Un evaluador señaló que con los ajustes en la JD la calidad de perfiles subió considerablemente. Formalizar este proceso como un paso obligatorio previo a toda apertura de vacante en Data.",
+        tag: "q1"
+      },
+      {
+        action: "Incluir un caso práctico o ejercicio de análisis en el filtro de Talent",
+        why: "Para elevar la barra y encontrar los perfiles más destacados, incorporar una pequeña prueba de criterio analítico en la etapa de Talent que complemente la evaluación de experiencia en CV.",
+        tag: "q1"
+      }
+    ]
+  },
+  "Sales": {
+    icon: "🎯",
+    issues: [
+      "Variabilidad en la calidad: hay procesos con candidatos muy fuertes y otros donde no se logra ese nivel.",
+      "Sin áreas de mejora críticas en comunicación para este semestre."
+    ],
+    actions: [
+      {
+        action: "Documentar los atributos clave de contrataciones exitosas en Sales",
+        why: "Dado que algunos procesos logran candidatos sobresalientes y otros no, identificar qué tiene en común la terna cuando el proceso fue exitoso (fuente, criterios de filtro, perfil del candidato) para replicarlo sistemáticamente.",
+        tag: "q1"
+      },
+      {
+        action: "Establecer un mínimo de 3 candidatos calificados antes de presentar a evaluación",
+        why: "Para evitar la variabilidad en calidad, garantizar que el hiring manager solo vea candidatos que ya superaron un mínimo acordado, asegurando que siempre haya opciones reales de comparación.",
+        tag: "q1"
+      }
+    ]
+  }
+};
+
+function improvPlan(rr){
+  const tts=[...new Set(rr.map(r=>r.tt))].filter(tt=>PLAN[tt]).sort();
+  const npsMap={};
+  tts.forEach(tt=>{
+    const rs=rr.filter(r=>r.tt===tt);
+    const n=cNPS([...rs.map(r=>r.q1),...rs.map(r=>r.q2)]);
+    npsMap[tt]=n.nps;
+  });
+
+  function tagLabel(tag){
+    if(tag==='q1')return`<span class="imp-tag q1">Calidad de Perfiles</span>`;
+    if(tag==='q2')return`<span class="imp-tag q2">Comunicación</span>`;
+    return`<span class="imp-tag both">Ambas dimensiones</span>`;
+  }
+  function npsChip(nps){
+    const col=nps>=50?'background:var(--green-bg);color:var(--green)':nps<0?'background:var(--red-bg);color:var(--red)':'background:var(--blue-light);color:var(--blue)';
+    return`<span class="imp-card-nps" style="${col}">NPS ${sg(nps)}${nps}</span>`;
+  }
+
+  const cards=tts.map(tt=>{
+    const p=PLAN[tt];
+    const nps=npsMap[tt];
+    const items=p.actions.map((a,i)=>`
+      <div class="imp-item">
+        <div class="imp-num">${i+1}</div>
+        <div class="imp-content">
+          <div class="imp-action">${a.action}</div>
+          <div class="imp-why">${a.why}</div>
+          ${tagLabel(a.tag)}
+        </div>
+      </div>`).join('');
+    return`<div class="imp-card">
+      <div class="imp-card-header">
+        <div class="imp-card-icon" style="background:var(--blue-light)">${p.icon}</div>
+        <div class="imp-card-tt">${tt}</div>
+        ${nps!==null?npsChip(nps):''}
+      </div>
+      <div class="imp-card-body">${items}</div>
+    </div>`;
+  }).join('');
+
+  // TTs without specific plan
+  const noplan=[...new Set(rr.map(r=>r.tt))].filter(tt=>tt&&!PLAN[tt]);
+  const noplanNote=noplan.length?`<p style="font-size:12px;color:var(--gray);margin-top:12px">* ${noplan.join(', ')}: sin áreas de oportunidad relevantes identificadas este semestre.</p>`:'';
+
+  return`
+  <hr class="dv">
+  <div class="imp-header">
+    <div class="imp-header-label">🗺️ Plan de Mejora · 2025 S2</div>
+    <div class="imp-header-title">Acciones Sugeridas por Technical Team</div>
+    <div class="imp-header-sub">Basado en el análisis cualitativo de los comentarios de este semestre. Cada sugerencia está diseñada para contrarrestar directamente las áreas de oportunidad identificadas. Las etiquetas indican si el foco es en Calidad de Perfiles, Comunicación o ambas dimensiones.</div>
+  </div>
+  <div class="imp-grid">${cards}</div>
+  ${noplanNote}`;
+}
+
+// ════ ROUTER ═════════════════════════════════════════
+function setView(v){
+  Object.keys(CH).forEach(id=>{try{CH[id].destroy();}catch(e){}});CH={};
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['all','2024 S2','2025 S1','2025 S2'][i]===v));
+  document.getElementById('app').innerHTML=v==='all'?rAll():rSem(v);
+  window.scrollTo(0,0);
+}
+setView('all');
+</script>
+</body>
+</html>
